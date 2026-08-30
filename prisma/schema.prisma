@@ -1,0 +1,170 @@
+// ai-dash Prisma Schema
+// Personal Control Center — Wiki, Finance, File Manager, extensible
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// Auth
+// ============================================================
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String
+  password  String
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  transactions Transaction[]
+  wikiPages    WikiPage[]
+  apiKeys      ApiKey[]
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model ApiKey {
+  id        String   @id @default(uuid())
+  name      String
+  keyHash   String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  createdAt DateTime @default(now())
+  lastUsed  DateTime?
+
+  @@index([userId])
+}
+
+// ============================================================
+// Wiki
+// ============================================================
+
+model WikiPage {
+  id        String   @id @default(uuid())
+  slug      String   @unique
+  title     String
+  content   String   // Markdown content
+  parentId  String?  // For nested pages
+  parent    WikiPage?  @relation("PageHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children  WikiPage[] @relation("PageHierarchy")
+  tags      String[] // Array of tag names
+  order     Int      @default(0)
+  author    User     @relation(fields: [authorId], references: [id])
+  authorId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([parentId])
+  @@index([authorId])
+}
+
+// ============================================================
+// Finance
+// ============================================================
+
+model Account {
+  id        String        @id @default(uuid())
+  name      String
+  type      AccountType
+  balance   Decimal       @default(0) @db.Decimal(12, 2)
+  currency  String        @default("INR")
+  isActive  Boolean       @default(true)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  transactions Transaction[]
+
+  @@index([isActive])
+}
+
+enum AccountType {
+  CHECKING
+  SAVINGS
+  CREDIT_CARD
+  CASH
+  INVESTMENT
+  LOAN
+}
+
+model Category {
+  id        String   @id @default(uuid())
+  name      String
+  type      TransactionType
+  icon      String?
+  color     String?
+  parentId  String?
+  parent    Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children  Category[] @relation("CategoryHierarchy")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  transactions Transaction[]
+
+  @@index([parentId])
+  @@index([type])
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+  TRANSFER
+}
+
+model Transaction {
+  id          String          @id @default(uuid())
+  amount      Decimal         @db.Decimal(12, 2)
+  type        TransactionType
+  description String
+  date        DateTime        @default(now())
+  account     Account         @relation(fields: [accountId], references: [id])
+  accountId   String
+  category    Category?       @relation(fields: [categoryId], references: [id])
+  categoryId  String?
+  user        User            @relation(fields: [userId], references: [id])
+  userId      String
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([userId])
+  @@index([accountId])
+  @@index([categoryId])
+  @@index([date])
+  @@index([type])
+}
+
+// ============================================================
+// File Manager
+// ============================================================
+
+model FileTransfer {
+  id          String            @id @default(uuid())
+  sourcePath  String
+  destPath    String
+  status      FileTransferStatus @default(PENDING)
+  fileSize    BigInt?
+  startedAt   DateTime?
+  completedAt DateTime?
+  error       String?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([status])
+}
+
+enum FileTransferStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+  CANCELLED
+}
