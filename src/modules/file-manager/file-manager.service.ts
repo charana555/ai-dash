@@ -41,7 +41,7 @@ export class FileManagerService {
         if (a.type !== b.type) return a.type === 'directory' ? -1 : 1;
         return a.name.localeCompare(b.name);
       });
-    } catch (error) {
+    } catch {
       throw new NotFoundException(`Path "${path}" not found`);
     }
   }
