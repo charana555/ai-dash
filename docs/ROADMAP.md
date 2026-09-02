@@ -11,8 +11,8 @@
 - [x] MCP module (tool registry + executor)
 - [x] Docker + docker-compose
 - [x] CI (GitHub Actions)
+- [x] Initial Prisma migration (20260902142434_init)
 - [ ] Frontend scaffold (ai-dash-web)
-- [ ] Initial Prisma migration
 
 ### M2: Frontend MVP
 - [ ] Auth pages (login, signup)

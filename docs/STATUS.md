@@ -1,11 +1,12 @@
 # ai-dash — Project Status
 
-_Last updated: 2026-08-30_
+_Last updated: 2026-09-02_
 
 ## ✅ Completed
 
 - [x] NestJS project scaffold (strict mode, Vitest, oxlint)
 - [x] Prisma schema with all data models (User, ApiKey, WikiPage, Account, Category, Transaction, FileTransfer)
+- [x] Initial Prisma migration (20260902142434_init, generated via migrate diff, validated against the Postgres grammar)
 - [x] Prisma module (global, lifecycle-managed)
 - [x] Auth module: JWT signup/login/refresh, API key CRUD for MCP access
 - [x] Wiki module: CRUD, hierarchical tree, tag filtering, slug-based routing
@@ -19,8 +20,7 @@ _Last updated: 2026-08-30_
 
 ## 🔨 In Progress
 
-- [ ] Frontend (ai-dash-web) — Vite + React + shadcn/ui scaffold
-- [ ] Initial Prisma migration
+- [ ] Frontend (ai-dash-web) — Vite + React + shadcn/ui scaffold (PR open)
 
 ## 📋 Planned
 
